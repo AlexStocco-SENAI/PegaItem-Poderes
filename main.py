@@ -11,11 +11,6 @@ pygame.display.set_caption("Pega Item - Poderes")
 FUNDO = pygame.image.load("src/img/fundo/Fundo.jpg")
 FUNDO = pygame.transform.scale(FUNDO,(1100,700))
 
-#COLOCANDO MUSICA DE FUNDO
-pygame.mixer.music.load("src/sound/musica_fundo.mp3") #musica de fundo
-pygame.mixer.music.set_endevent(pygame.USEREVENT) # Defina a repetição do som de fundo
-pygame.mixer.music.play() # Inicie a reprodução do som de fundo
-
 #Criando um jogador
 godofredo = Jogador()
 
@@ -33,6 +28,12 @@ fonte = pygame.font.SysFont("Segoe UI Emoji",48)
 #Criando um relogio para controlar o FPS
 clock = pygame.time.Clock()
 
+###### Variaveis para o controlar a duração do poder #########
+tempo_inicio_poder = 0
+poder_ativo = False
+fonte_poder = pygame.font.SysFont("Segoe UI Emoji", 100)
+
+#Placares
 total_vidas = 4
 vida_atual = total_vidas
 pontuacao = 0
@@ -61,9 +62,23 @@ while rodando:
     godofredo.andar(teclas_pressionadas)
     godofredo.mostrar(tela)
     
+    ###### Verifica se ele apertou espaço para ativar o poder ######
+    if teclas_pressionadas[pygame.K_SPACE] and not poder_ativo:
+        poder_ativo = True  # Ativa o poder
+        tempo_inicio_poder = pygame.time.get_ticks() # Armazena o tempo de início do poder
+        
+    ##### Verifica se o poder está ativo e se já passou o tempo de duração (5 segundos) ######
+    if poder_ativo == True:
+        tempo_decorrido = int((pygame.time.get_ticks() - tempo_inicio_poder)/1000) # Calcula o tempo decorrido em segundos
+        texto_tempo = fonte_poder.render(f"{tempo_decorrido}", True, (255, 100, 100))
+        tela.blit(texto_tempo, (500, 200))
+        if tempo_decorrido >= 5: # 5 segundos
+            poder_ativo = False # Desativa o poder
+    
     #Movimentando os inimigos
     for inimigo in lista_inimigos:
-        inimigo.movimenta()
+        if poder_ativo == False: #Só anda se o poder não estiver ativo
+            inimigo.movimenta()
         inimigo.desenhar(tela)
         #Verificando colisão entre jogador e inimigo
         if godofredo.mascara.overlap(inimigo.mascara, (inimigo.pos_x - godofredo.pos_x, inimigo.pos_y - godofredo.pos_y)):
