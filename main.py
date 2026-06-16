@@ -20,6 +20,9 @@ lista_inimigos = [Item(pygame.transform.scale_by(pygame.image.load("src/img/inim
 
 #Criando lista de bonus
 lista_bonus = [Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03)),
+               Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03)),
+               Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03)),
+               Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03)),
                Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03))]
 
 #Configurando a fonte
@@ -74,11 +77,12 @@ while rodando:
         tela.blit(texto_tempo, (500, 200))
         if tempo_decorrido >= 5: # 5 segundos
             poder_ativo = False # Desativa o poder
+            for bonus in lista_bonus: # Reseta a velocidade horizontal dos bônus
+                bonus.velocidade_x = 0
     
     #Movimentando os inimigos
     for inimigo in lista_inimigos:
-        if poder_ativo == False: #Só anda se o poder não estiver ativo
-            inimigo.movimenta()
+        inimigo.movimenta()
         inimigo.desenhar(tela)
         #Verificando colisão entre jogador e inimigo
         if godofredo.mascara.overlap(inimigo.mascara, (inimigo.pos_x - godofredo.pos_x, inimigo.pos_y - godofredo.pos_y)):
@@ -89,6 +93,13 @@ while rodando:
     
     #Movimentando os bonus
     for bonus in lista_bonus:
+        ######### Se o poder estiver ativo, calcula a velocidade horizontal para o bônus se mover em direção ao jogador #########
+        if poder_ativo == True:
+            offset_x = godofredo.pos_x - bonus.pos_x
+            offset_y = godofredo.pos_y - bonus.pos_y
+            if offset_y != 0: # Evita divisão por zero
+                bonus.velocidade_x = offset_x * bonus.velocidade_y/offset_y
+            
         bonus.movimenta()
         bonus.desenhar(tela)
         #Verificando colisão entre jogador e bonus
