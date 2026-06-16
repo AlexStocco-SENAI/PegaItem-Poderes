@@ -11,6 +11,11 @@ pygame.display.set_caption("Pega Item - Poderes")
 FUNDO = pygame.image.load("src/img/fundo/Fundo.jpg")
 FUNDO = pygame.transform.scale(FUNDO,(1100,700))
 
+#COLOCANDO MUSICA DE FUNDO
+pygame.mixer.music.load("src/sound/musica_fundo.mp3") #musica de fundo
+pygame.mixer.music.set_endevent(pygame.USEREVENT) # Defina a repetição do som de fundo
+pygame.mixer.music.play() # Inicie a reprodução do som de fundo
+
 #Criando um jogador
 godofredo = Jogador()
 
