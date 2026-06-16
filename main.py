@@ -1,0 +1,83 @@
+import pygame
+from classe_item import Item
+from classe_jogador import Jogador
+
+pygame.init()
+
+#Constrindo a tela
+tela = pygame.display.set_mode((1100,700))
+pygame.display.set_caption("Pega Item - Poderes")
+
+FUNDO = pygame.image.load("src/img/fundo/Fundo.jpg")
+FUNDO = pygame.transform.scale(FUNDO,(1100,700))
+
+#Criando um jogador
+godofredo = Jogador()
+
+#Criando lista de inimigos
+lista_inimigos = [Item(pygame.transform.scale_by(pygame.image.load("src/img/inimigo/inimigo_01.png"), 0.1)),
+                  Item(pygame.transform.scale_by(pygame.image.load("src/img/inimigo/inimigo_01.png"), 0.1))]
+
+#Criando lista de bonus
+lista_bonus = [Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03)),
+               Item(pygame.transform.scale_by(pygame.image.load("src/img/bonus/bonus_01.png"), 0.03))]
+
+#Configurando a fonte
+fonte = pygame.font.SysFont("Segoe UI Emoji",48)
+
+#Criando um relogio para controlar o FPS
+clock = pygame.time.Clock()
+
+total_vidas = 4
+vida_atual = total_vidas
+pontuacao = 0
+
+rodando = True
+while rodando:
+    #Tratando eventos
+    eventos = pygame.event.get()
+    for evento in eventos:
+        if evento.type == pygame.QUIT:
+            rodando = False
+
+    teclas_pressionadas = pygame.key.get_pressed()
+    
+    tela.blit(FUNDO,(0,0))
+    
+    #Placar de vida
+    texto_vida = fonte.render(f"❤"*vida_atual + "🤍"*(total_vidas-vida_atual), True, (255, 255, 255))
+    tela.blit(texto_vida, (1090-texto_vida.get_width(), 10))
+    
+    #Placar de pontos
+    texto_pontuacao = fonte.render(f"Pontos: {pontuacao}", True, (255, 255, 255))
+    tela.blit(texto_pontuacao, (10, 10))
+    
+    #Movimentando o jogador
+    godofredo.andar(teclas_pressionadas)
+    godofredo.mostrar(tela)
+    
+    #Movimentando os inimigos
+    for inimigo in lista_inimigos:
+        inimigo.movimenta()
+        inimigo.desenhar(tela)
+        #Verificando colisão entre jogador e inimigo
+        if godofredo.mascara.overlap(inimigo.mascara, (inimigo.pos_x - godofredo.pos_x, inimigo.pos_y - godofredo.pos_y)):
+            inimigo.voltar()
+            godofredo.voltar()
+            vida_atual = vida_atual - 1
+            
+    
+    #Movimentando os bonus
+    for bonus in lista_bonus:
+        bonus.movimenta()
+        bonus.desenhar(tela)
+        #Verificando colisão entre jogador e bonus
+        if godofredo.mascara.overlap(bonus.mascara, (bonus.pos_x - godofredo.pos_x, bonus.pos_y - godofredo.pos_y)):
+            bonus.voltar()
+            pontuacao = pontuacao + 1
+        
+    #Atualizando a tela
+    pygame.display.update()
+
+    #Regulando o FPS
+    clock.tick(60)
